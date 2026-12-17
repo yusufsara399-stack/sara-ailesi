@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sara Ailesi Satislari</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f1f5f9;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            padding-bottom: 85px;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .app-header {
+            background: linear-gradient(135deg, #0f172a, #1e3a5f);
+            color: #fff;
+            padding: 14px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+        }
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #ffffff;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0 10px;
+            z-index: 1000;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+        }
+        .nav-item-btn {
+            background: none;
+            border: none;
+            color: #64748b;
+            font-size: 11px;
+            font-weight: 600;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            padding: 4px 12px;
+        }
+        .nav-item-btn i { font-size: 20px; }
+        .nav-item-btn.active { color: #0f766e; }
+        .stat-card {
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+        }
+        .item-card {
+            border: none;
+            border-radius: 14px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+            transition: transform 0.1s;
+        }
+        .item-card:active { transform: scale(0.98); }
+        .login-screen {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f172a, #1e3a5f);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .login-card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 32px 24px;
+            width: 100%;
+            max-width: 380px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+        }
+
+        /* KARANLIK MOD */
+        body.dark-mode {
+            background-color: #0f172a;
+            color: #f1f5f9;
+        }
+        body.dark-mode .bottom-nav {
+            background-color: #1e293b;
+            border-top-color: #334155;
+        }
+        body.dark-mode .nav-item-btn { color: #94a3b8; }
+        body.dark-mode .nav-item-btn.active { color: #2dd4bf; }
+        body.dark-mode .stat-card,
+        body.dark-mode .item-card,
+        body.dark-mode .modal-content {
+            background-color: #1e293b !important;
+            color: #f1f5f9 !important;
+        }
+        body.dark-mode .text-dark { color: #f8fafc !important; }
+        body.dark-mode .text-muted { color: #94a3b8 !important; }
+        body.dark-mode .bg-light { background-color: #0f172a !important; color: #f1f5f9 !important; }
+        body.dark-mode .form-control,
+        body.dark-mode .form-select,
+        body.dark-mode .list-group-item {
+            background-color: #0f172a;
+            border-color: #334155;
+            color: #f1f5f9;
+        }
+        body.dark-mode .border { border-color: #334155 !important; }
+
+        /* YAZDIR / PDF */
+        @media print {
+            .app-header, .bottom-nav, .no-print { display: none !important; }
+            body { background: #fff !important; color: #000 !important; padding: 0 !important; }
+            .item-card, .stat-card { box-shadow: none !important; border: 1px solid #ddd !important; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- GIRIS EKRANI -->
+<div id="loginScreen" class="login-screen">
+    <div class="login-card text-center">
+        <div class="mb-3">
+            <i class="bi bi-shop-window text-success" style="font-size: 48px;"></i>
+        </div>
+        <h4 class="fw-bold text-dark mb-1">Sara Ailesi Satislari</h4>
+        <p class="text-muted small mb-4">Devam etmek icin sifreyi girin</p>
+        <form id="loginForm">
+            <input type="password" id="loginPassword" class="form-control form-control-lg text-center mb-3" placeholder="Sifre" required>
+            <div id="loginError" class="text-danger small fw-semibold mb-2 d-none">Sifre yanlis!</div>
+            <button type="submit" class="btn btn-success btn-lg w-100 fw-bold">Giris Yap</button>
+        </form>
+    </div>
+</div>
+
+<!-- ANA UYGULAMA -->
+<div id="mainApp" class="d-none">
+
+    <!-- UST BASLIK -->
+    <div class="app-header d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-shop-window fs-4 text-success"></i>
+            <div>
+                <div class="fw-bold lh-1">Sara Ailesi Satislari</div>
+                <small class="text-white-50" id="headerSub">Ozet Paneli</small>
+            </div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <button onclick="toggleDarkMode()" class="btn btn-sm btn-outline-light" title="Gece / Gunduz Modu">
+                <i class="bi bi-moon-stars" id="darkModeIcon"></i>
+            </button>
+            <button onclick="logout()" class="btn btn-sm btn-outline-light">
+                <i class="bi bi-box-arrow-right"></i> Cikis
+            </button>
+        </div>
+    </div>
+
+    <div class="container py-3" style="max-width: 720px;">
+
+        <!-- 1. OZET SEKME -->
+        <div id="tabOzet">
+            <div class="row g-3 mb-3">
+                <div class="col-6">
+                    <div class="card stat-card p-3 bg-white">
+                        <small class="text-muted fw-semibold">Toplam Alacak</small>
+                        <div class="fs-4 fw-bold text-danger mt-1" id="ozetAlacak">0.00 TL</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="card stat-card p-3 bg-white">
+                        <small class="text-muted fw-semibold">Bugunku Satis</small>
+                        <div class="fs-4 fw-bold text-success mt-1" id="ozetBugun">0.00 TL</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="card stat-card p-3 bg-white">
+                        <small class="text-muted fw-semibold">Depo Cesidi</small>
+                        <div class="fs-4 fw-bold text-primary mt-1" id="ozetUrunSayisi">0</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="card stat-card p-3 bg-white">
+                        <small class="text-muted fw-semibold">Kayitli Musteri</small>
+                        <div class="fs-4 fw-bold text-dark mt-1" id="ozetMusteriSayisi">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="kritikStokKutu" class="alert alert-warning d-none rounded-4 border-0 shadow-sm">
+                <div class="fw-bold mb-1"><i class="bi bi-exclamation-triangle-fill"></i> Kritik Stok Uyarisi</div>
+                <div id="kritikStokListe" class="small"></div>
+            </div>
+
+            <div class="card stat-card bg-white p-3">
+                <h6 class="fw-bold mb-3">Hizli Islemler</h6>
+                <div class="d-grid gap-2">
+                    <button class="btn btn-success btn-lg fw-semibold" onclick="showTab('depo')">
+                        <i class="bi bi-cart-plus"></i> Satis Yap (Urun Sec)
+                    </button>
+                    <button class="btn btn-outline-primary fw-semibold" onclick="openUrunModal()">
+                        <i class="bi bi-plus-circle"></i> Depoya Yeni Malzeme Ekle
+                    </button>
+                    <button class="btn btn-outline-dark fw-semibold" onclick="openMusteriModal()">
+                        <i class="bi bi-person-plus"></i> Deftere Yeni Musteri Ekle
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. DEPO / STOK SEKME -->
+        <div id="tabDepo" class="d-none">
+            <div class="d-flex justify-content-between align-items-center mb-3 gap-2">
+                <input type="text" id="urunArama" class="form-control rounded-pill" placeholder="Malzeme ara..." oninput="renderUrunler()">
+                <button class="btn btn-primary rounded-pill px-3 text-nowrap fw-semibold" onclick="openUrunModal()">
+                    <i class="bi bi-plus-lg"></i> Ekle
+                </button>
+            </div>
+            <div class="small text-muted mb-2">Satis icin kartin ustune dokunun. Hizli stok eklemek icin <b>+</b> tusuna basin.</div>
+            <div id="urunListesi" class="d-flex flex-column gap-2"></div>
+        </div>
+
+        <!-- 3. DEFTER / MUSTERILER SEKME -->
+        <div id="tabDefter" class="d-none">
+            <div class="d-flex justify-content-between align-items-center mb-3 gap-2">
+                <input type="text" id="musteriArama" class="form-control rounded-pill" placeholder="Musteri ara..." oninput="renderMusteriler()">
+                <button class="btn btn-dark rounded-pill px-3 text-nowrap fw-semibold" onclick="openMusteriModal()">
+                    <i class="bi bi-person-plus"></i> Ekle
+                </button>
+            </div>
+            <div id="musteriListesi" class="d-flex flex-column gap-2"></div>
+        </div>
+
+        <!-- 4. HAREKETLER & AY SONU RAPORU SEKME -->
+        <div id="tabHareket" class="d-none">
+            <div class="card stat-card bg-white p-3 mb-3 no-print">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="fw-bold mb-0"><i class="bi bi-calendar-month"></i> Aylik Rapor & Filtre</h6>
+                    <button onclick="window.print()" class="btn btn-sm btn-outline-dark">
+                        <i class="bi bi-printer"></i> PDF / Yazdir
+                    </button>
+                </div>
+                <div class="row g-2">
+                    <div class="col-6">
+                        <input type="month" id="filtreAy" class="form-control form-control-sm" onchange="renderHareketler()">
+                    </div>
+                    <div class="col-6">
+                        <select id="filtreMusteri" class="form-select form-select-sm" onchange="renderHareketler()">
+                            <option value="">Tum Musteriler</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-2 mb-3">
+                <div class="col-6 col-md-3">
+                    <div class="card stat-card bg-white p-2 text-center">
+                        <small class="text-muted" style="font-size:11px;">Toplam Satis</small>
+                        <div class="fw-bold text-dark" id="raporToplamSatis">0.00 TL</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="card stat-card bg-white p-2 text-center">
+                        <small class="text-muted" style="font-size:11px;">Pesin Satis</small>
+                        <div class="fw-bold text-primary" id="raporPesin">0.00 TL</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="card stat-card bg-white p-2 text-center">
+                        <small class="text-muted" style="font-size:11px;">Veresiye</small>
+                        <div class="fw-bold text-danger" id="raporVeresiye">0.00 TL</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="card stat-card bg-white p-2 text-center">
+                        <small class="text-muted" style="font-size:11px;">Tahsilat (Odeme)</small>
+                        <div class="fw-bold text-success" id="raporTahsilat">0.00 TL</div>
+                    </div>
+                </div>
+            </div>
+
+            <h6 class="fw-bold mb-2">Islem Dokumu</h6>
+            <div id="hareketListesi" class="d-flex flex-column gap-2"></div>
+        </div>
+
+    </div>
+
+    <!-- ALT MENU -->
+    <div class="bottom-nav">
+        <button class="nav-item-btn active" id="navOzet" onclick="showTab('ozet')">
+            <i class="bi bi-grid-1x2-fill"></i><span>Ozet</span>
+        </button>
+        <button class="nav-item-btn" id="navDepo" onclick="showTab('depo')">
+            <i class="bi bi-box-seam-fill"></i><span>Depo</span>
+        </button>
+        <button class="nav-item-btn" id="navDefter" onclick="showTab('defter')">
+            <i class="bi bi-journal-bookmark-fill"></i><span>Defter</span>
+        </button>
+        <button class="nav-item-btn" id="navHareket" onclick="showTab('hareket')">
+            <i class="bi bi-clock-history"></i><span>Hareketler</span>
+        </button>
+    </div>
+
+</div>
+
+<!-- MODAL: URUN EKLE / DUZENLE -->
+<div class="modal fade" id="urunModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <form id="urunForm" class="modal-content rounded-4 border-0">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold" id="urunModalTitle">Yeni Malzeme Ekle</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="editUrunId">
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Malzeme Adi</label>
+                    <input type="text" id="urunAd" class="form-control" placeholder="Orn: Yarma, Saman, Sut Yemi" required>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Birim</label>
+                        <select id="urunBirim" class="form-select">
+                            <option value="Adet">Adet</option>
+                            <option value="Cuval">Cuval</option>
+                            <option value="Kg">Kg</option>
+                            <option value="Litre">Litre</option>
+                            <option value="Ton">Ton</option>
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Birim Fiyat (TL)</label>
+                        <input type="number" step="0.01" id="urunFiyat" class="form-control" placeholder="0.00" required>
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">Depodaki Miktar (Stok)</label>
+                    <input type="number" step="0.01" id="urunStok" class="form-control" placeholder="0" required>
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Iptal</button>
+                <button type="submit" class="btn btn-primary fw-bold px-4">Kaydet</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL: HIZLI STOK EKLE -->
+<div class="modal fade" id="stokEkleModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <form id="stokEkleForm" class="modal-content rounded-4 border-0">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold">Hizli Stok Ekle</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="stokEkleUrunId">
+                <div class="fw-bold mb-2" id="stokEkleUrunAd"></div>
+                <label class="form-label small fw-semibold">Kac adet/cuval/kg yeni geldi?</label>
+                <input type="number" step="0.01" id="stokEkleMiktar" class="form-control form-control-lg" placeholder="Orn: 10" required>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Iptal</button>
+                <button type="submit" class="btn btn-success fw-bold px-4">Stoga Ekle</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL: SATIS YAP -->
+<div class="modal fade" id="satisModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <form id="satisForm" class="modal-content rounded-4 border-0">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold">Satis Yap</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="satisUrunId">
+                <div class="p-3 bg-light rounded-3 mb-3">
+                    <div class="fw-bold fs-6" id="satisUrunAd"></div>
+                    <div class="small text-muted" id="satisUrunBilgi"></div>
+                </div>
+                <div class="mb-3 position-relative">
+                    <label class="form-label small fw-semibold">Kime Satildi? (Musteri)</label>
+                    <input type="text" id="satisMusteriInput" class="form-control" placeholder="Musteri adi yazin veya secin..." autocomplete="off"
+                           onfocus="musteriOneriGoster()" oninput="musteriOneriGoster()" required>
+                    <div id="satisMusteriOneriListe" class="list-group position-absolute w-100 shadow d-none" style="z-index: 1055; max-height: 180px; overflow-y: auto;"></div>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Miktar</label>
+                        <input type="number" step="0.01" id="satisMiktar" class="form-control" value="1" oninput="updateSatisToplam()" required>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Odeme Durumu</label>
+                        <select id="satisOdemeDurumu" class="form-select">
+                            <option value="VERESIYE">Veresiye (Borca Yaz)</option>
+                            <option value="PESIN">Pesin (Nakit/Kart)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Not / Aciklama (Istege bagli)</label>
+                    <input type="text" id="satisAciklama" class="form-control" placeholder="Orn: Kamyonla teslim edildi">
+                </div>
+                <div class="text-center p-2 bg-success-subtle rounded-3">
+                    <small class="text-muted">Toplam Tutar</small>
+                    <div class="fs-4 fw-bold text-success" id="satisToplamTutar">0.00 TL</div>
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Iptal</button>
+                <button type="submit" class="btn btn-success fw-bold px-4">Satisi Kaydet</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL: MUSTERI EKLE -->
+<div class="modal fade" id="musteriModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <form id="musteriForm" class="modal-content rounded-4 border-0">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold">Yeni Musteri Ekle</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Ad Soyad</label>
+                    <input type="text" id="musteriAdSoyad" class="form-control" placeholder="Orn: Ahmet Yilmaz" required>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">Telefon (Istege bagli - WhatsApp icin)</label>
+                    <input type="text" id="musteriTelefon" class="form-control" placeholder="05xx...">
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Iptal</button>
+                <button type="submit" class="btn btn-dark fw-bold px-4">Kaydet</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL: MUSTERI DETAY & ODEME AL -->
+<div class="modal fade" id="musteriDetayModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content rounded-4 border-0">
+            <div class="modal-header border-0 pb-0">
+                <div>
+                    <h5 class="modal-title fw-bold" id="detayAdSoyad"></h5>
+                    <small class="text-muted" id="detayTelefon"></small>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="p-3 bg-danger-subtle rounded-3 text-center mb-3">
+                    <small class="text-danger fw-semibold">Guncel Toplam Borc</small>
+                    <div class="fs-3 fw-bold text-danger" id="detayBorc">0.00 TL</div>
+                </div>
+
+                <a id="detayWhatsappBtn" href="#" target="_blank" class="btn btn-success w-100 fw-semibold mb-3 d-none">
+                    <i class="bi bi-whatsapp"></i> WhatsApp'tan Detayli Borc Gonder
+                </a>
+
+                <form id="odemeForm" class="mb-3">
+                    <input type="hidden" id="odemeMusteriId">
+                    <div class="input-group mb-2">
+                        <input type="number" step="0.01" id="odemeTutar" class="form-control" placeholder="Odenen tutar (TL)" required>
+                        <button type="submit" class="btn btn-success fw-bold">Odeme Al</button>
+                    </div>
+                    <input type="text" id="odemeAciklama" class="form-control form-control-sm" placeholder="Not (istege bagli): Orn. Nakit / IBAN">
+                </form>
+
+                <h6 class="fw-bold small text-muted mb-2">Islem Gecmisi</h6>
+                <div id="detayIslemler" class="d-flex flex-column gap-2"></div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-outline-danger btn-sm me-auto" onclick="musteriSil()">Musteriyi Sil</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Kapat</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const API_URL = `http://${window.location.hostname}:3000/api`;
+    const APP_PASSWORD = 'sara123';
+
+    let urunler = [];
+    let musteriler = [];
+    let islemler = [];
+    let seciliUrunFiyat = 0;
+
+    let urunModal, stokEkleModal, satisModal, musteriModal, musteriDetayModal;
+
+    document.addEventListener('DOMContentLoaded', () => {
+        urunModal = new bootstrap.Modal(document.getElementById('urunModal'));
+        stokEkleModal = new bootstrap.Modal(document.getElementById('stokEkleModal'));
+        satisModal = new bootstrap.Modal(document.getElementById('satisModal'));
+        musteriModal = new bootstrap.Modal(document.getElementById('musteriModal'));
+        musteriDetayModal = new bootstrap.Modal(document.getElementById('musteriDetayModal'));
+
+        // Varsayilan ay filtresi: bu ay
+        const now = new Date();
+        document.getElementById('filtreAy').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+
+        // Karanlik mod tercihi
+        if (localStorage.getItem('sara_dark') === '1') {
+            document.body.classList.add('dark-mode');
+            document.getElementById('darkModeIcon').className = 'bi bi-sun';
+        }
+
+        if (localStorage.getItem('sara_auth') === '1') {
+            startApp();
+        }
+    });
+
+    function toggleDarkMode() {
+        document.body.classList.toggle('dark-mode');
+        const isDark = document.body.classList.contains('dark-mode');
+        localStorage.setItem('sara_dark', isDark ? '1' : '0');
+        document.getElementById('darkModeIcon').className = isDark ? 'bi bi-sun' : 'bi bi-moon-stars';
+    }
+
+    // GIRIS / CIKIS
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const pass = document.getElementById('loginPassword').value;
+        if (pass === APP_PASSWORD) {
+            localStorage.setItem('sara_auth', '1');
+            document.getElementById('loginError').classList.add('d-none');
+            startApp();
+        } else {
+            document.getElementById('loginError').classList.remove('d-none');
+        }
+    });
+
+    function startApp() {
+        document.getElementById('loginScreen').classList.add('d-none');
+        document.getElementById('mainApp').classList.remove('d-none');
+        tumVerileriYukle();
+    }
+
+    function logout() {
+        localStorage.removeItem('sara_auth');
+        location.reload();
+    }
+
+    // SEKME GECISLERI
+    function showTab(tab) {
+        const tabs = ['ozet', 'depo', 'defter', 'hareket'];
+        const titles = { ozet: 'Ozet Paneli', depo: 'Depo / Stok', defter: 'Veresiye Defteri', hareket: 'Aylik Rapor & Hareketler' };
+        tabs.forEach(t => {
+            const cap = t.charAt(0).toUpperCase() + t.slice(1);
+            document.getElementById(`tab${cap}`).classList.toggle('d-none', t !== tab);
+            document.getElementById(`nav${cap}`).classList.toggle('active', t === tab);
+        });
+        document.getElementById('headerSub').textContent = titles[tab];
+        tumVerileriYukle();
+    }
+
+    async function tumVerileriYukle() {
+        const [uRes, mRes, iRes] = await Promise.all([
+            fetch(`${API_URL}/urunler`),
+            fetch(`${API_URL}/musteriler`),
+            fetch(`${API_URL}/islemler`)
+        ]);
+        urunler = await uRes.json();
+        musteriler = await mRes.json();
+        islemler = await iRes.json();
+
+        const fm = document.getElementById('filtreMusteri');
+        const eskiSecim = fm.value;
+        fm.innerHTML = '<option value="">Tum Musteriler</option>' + musteriler
+            .map(m => `<option value="${m.id}">${m.ad_soyad}</option>`).join('');
+        fm.value = eskiSecim;
+
+        renderOzet();
+        renderUrunler();
+        renderMusteriler();
+        renderHareketler();
+    }
+
+    // 1. OZET
+    function renderOzet() {
+        const toplamAlacak = musteriler.reduce((sum, m) => sum + Number(m.toplam_borc), 0);
+        const bugunStr = new Date().toISOString().slice(0, 10);
+        const bugunkuSatis = islemler
+            .filter(i => (i.islem_tipi === 'SATIS' || i.islem_tipi === 'PESIN_SATIS') && i.tarih.slice(0, 10) === bugunStr)
+            .reduce((sum, i) => sum + Number(i.tutar), 0);
+
+        document.getElementById('ozetAlacak').textContent = `${toplamAlacak.toFixed(2)} TL`;
+        document.getElementById('ozetBugun').textContent = `${bugunkuSatis.toFixed(2)} TL`;
+        document.getElementById('ozetUrunSayisi').textContent = urunler.length;
+        document.getElementById('ozetMusteriSayisi').textContent = musteriler.length;
+
+        const kritikler = urunler.filter(u => Number(u.stok) < 5);
+        const kutu = document.getElementById('kritikStokKutu');
+        if (kritikler.length > 0) {
+            kutu.classList.remove('d-none');
+            document.getElementById('kritikStokListe').innerHTML = kritikler
+                .map(k => `• <strong>${k.ad}</strong>: ${Number(k.stok)} ${k.birim} kaldi`).join('<br>');
+        } else {
+            kutu.classList.add('d-none');
+        }
+    }
+
+    // 2. DEPO / URUNLER
+    function renderUrunler() {
+        const q = document.getElementById('urunArama').value.toLowerCase();
+        const filtered = urunler.filter(u => u.ad.toLowerCase().includes(q));
+        const el = document.getElementById('urunListesi');
+
+        if (filtered.length === 0) {
+            el.innerHTML = '<div class="text-center text-muted py-4">Depoda kayitli malzeme yok. Sag ustten Ekle butonuna basin.</div>';
+            return;
+        }
+
+        el.innerHTML = filtered.map(u => `
+            <div class="card item-card bg-white p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="flex-grow-1" style="cursor:pointer;" onclick="openSatisModal(${u.id})">
+                        <div class="fw-bold text-dark fs-6">${u.ad}</div>
+                        <div class="small text-muted">${Number(u.fiyat).toFixed(2)} TL / ${u.birim}</div>
+                    </div>
+                    <div class="d-flex align-items-center gap-1">
+                        <span class="badge ${Number(u.stok) < 5 ? 'bg-danger' : 'bg-success'} rounded-pill px-2 py-1 me-1">
+                            ${Number(u.stok)} ${u.birim}
+                        </span>
+                        <button class="btn btn-sm btn-outline-success" title="Hizli Stok Ekle" onclick="openStokEkleModal(${u.id})"><i class="bi bi-plus-lg"></i></button>
+                        <button class="btn btn-sm btn-outline-secondary" title="Duzenle" onclick="openUrunModal(${u.id})"><i class="bi bi-pencil"></i></button>
+                        <button class="btn btn-sm btn-outline-danger" title="Sil" onclick="urunSil(${u.id})"><i class="bi bi-trash"></i></button>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function openUrunModal(id = null) {
+        if (id) {
+            const u = urunler.find(x => x.id === id);
+            document.getElementById('urunModalTitle').textContent = 'Malzeme Duzenle';
+            document.getElementById('editUrunId').value = u.id;
+            document.getElementById('urunAd').value = u.ad;
+            document.getElementById('urunBirim').value = u.birim;
+            document.getElementById('urunFiyat').value = u.fiyat;
+            document.getElementById('urunStok').value = u.stok;
+        } else {
+            document.getElementById('urunModalTitle').textContent = 'Yeni Malzeme Ekle';
+            document.getElementById('urunForm').reset();
+            document.getElementById('editUrunId').value = '';
+        }
+        urunModal.show();
+    }
+
+    function openStokEkleModal(id) {
+        const u = urunler.find(x => x.id === id);
+        document.getElementById('stokEkleUrunId').value = u.id;
+        document.getElementById('stokEkleUrunAd').textContent = `${u.ad} (Mevcut: ${Number(u.stok)} ${u.birim})`;
+        document.getElementById('stokEkleMiktar').value = '';
+        stokEkleModal.show();
+    }
+
+    document.getElementById('stokEkleForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('stokEkleUrunId').value;
+        const miktar = parseFloat(document.getElementById('stokEkleMiktar').value);
+        await fetch(`${API_URL}/urunler/${id}/stok-ekle`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ miktar })
+        });
+        stokEkleModal.hide();
+        tumVerileriYukle();
+    });
+
+    document.getElementById('urunForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('editUrunId').value;
+        const data = {
+            ad: document.getElementById('urunAd').value.trim(),
+            birim: document.getElementById('urunBirim').value,
+            fiyat: parseFloat(document.getElementById('urunFiyat').value),
+            stok: parseFloat(document.getElementById('urunStok').value)
+        };
+        const url = id ? `${API_URL}/urunler/${id}` : `${API_URL}/urunler`;
+        const method = id ? 'PUT' : 'POST';
+        await fetch(url, {
+            method,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        urunModal.hide();
+        tumVerileriYukle();
+    });
+
+    async function urunSil(id) {
+        if (!confirm('Bu malzemeyi depodan silmek istediginize emin misiniz?')) return;
+        await fetch(`${API_URL}/urunler/${id}`, { method: 'DELETE' });
+        tumVerileriYukle();
+    }
+
+    // SATIS MODALI (ARANABILIR MUSTERI KUTUSU)
+    function openSatisModal(urunId) {
+        const u = urunler.find(x => x.id === urunId);
+        seciliUrunFiyat = Number(u.fiyat);
+        document.getElementById('satisUrunId').value = u.id;
+        document.getElementById('satisUrunAd').textContent = u.ad;
+        document.getElementById('satisUrunBilgi').textContent = `Fiyat: ${seciliUrunFiyat.toFixed(2)} TL | Mevcut Stok: ${Number(u.stok)} ${u.birim}`;
+        document.getElementById('satisMiktar').value = 1;
+        document.getElementById('satisOdemeDurumu').value = 'VERESIYE';
+        document.getElementById('satisAciklama').value = '';
+
+        document.getElementById('satisMusteriInput').value = '';
+        document.getElementById('satisMusteriOneriListe').classList.add('d-none');
+
+        updateSatisToplam();
+        satisModal.show();
+    }
+
+    function musteriOneriGoster() {
+        const input = document.getElementById('satisMusteriInput');
+        const listeEl = document.getElementById('satisMusteriOneriListe');
+        const aranan = input.value.trim().toLowerCase();
+
+        const eslesenler = musteriler.filter(m => m.ad_soyad.toLowerCase().includes(aranan));
+
+        if (eslesenler.length === 0) {
+            listeEl.innerHTML = `
+                <div class="list-group-item small text-muted fst-italic">
+                    Kayitli musteri bulunamadi. Kaydet derseniz "<strong>${input.value.trim()}</strong>" yeni olarak eklenir.
+                </div>
+            `;
+        } else {
+            listeEl.innerHTML = eslesenler.map(m => `
+                <button type="button" class="list-group-item list-group-item-action py-2 small"
+                        onclick="musteriSec('${m.ad_soyad.replace(/'/g, "\\'")}')">
+                    ${m.ad_soyad}
+                </button>
+            `).join('');
+        }
+        listeEl.classList.remove('d-none');
+    }
+
+    function musteriSec(adSoyad) {
+        document.getElementById('satisMusteriInput').value = adSoyad;
+        document.getElementById('satisMusteriOneriListe').classList.add('d-none');
+    }
+
+    document.addEventListener('click', (e) => {
+        const input = document.getElementById('satisMusteriInput');
+        const liste = document.getElementById('satisMusteriOneriListe');
+        if (input && liste && !input.contains(e.target) && !liste.contains(e.target)) {
+            liste.classList.add('d-none');
+        }
+    });
+
+    function updateSatisToplam() {
+        const miktar = parseFloat(document.getElementById('satisMiktar').value) || 0;
+        document.getElementById('satisToplamTutar').textContent = `${(miktar * seciliUrunFiyat).toFixed(2)} TL`;
+    }
+
+    document.getElementById('satisForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const girilenAd = document.getElementById('satisMusteriInput').value.trim();
+        if (!girilenAd) return alert('Lutfen musteri adini yazin veya secin!');
+
+        let bulunan = musteriler.find(m => m.ad_soyad.toLowerCase() === girilenAd.toLowerCase());
+        let musteriId = null;
+
+        if (bulunan) {
+            musteriId = bulunan.id;
+        } else {
+            const mRes = await fetch(`${API_URL}/musteriler`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ad_soyad: girilenAd, telefon: '' })
+            });
+            const mData = await mRes.json();
+            musteriId = mData.id;
+        }
+
+        const data = {
+            urun_id: parseInt(document.getElementById('satisUrunId').value),
+            musteri_id: musteriId,
+            miktar: parseFloat(document.getElementById('satisMiktar').value),
+            odeme_durumu: document.getElementById('satisOdemeDurumu').value,
+            aciklama: document.getElementById('satisAciklama').value.trim()
+        };
+
+        const res = await fetch(`${API_URL}/satis`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        const result = await res.json();
+        if (!res.ok) {
+            alert(result.error || 'Satis hatasi!');
+            return;
+        }
+        satisModal.hide();
+        tumVerileriYukle();
+    });
+
+    // 3. DEFTER / MUSTERILER
+    function renderMusteriler() {
+        const q = document.getElementById('musteriArama').value.toLowerCase();
+        const filtered = musteriler.filter(m => m.ad_soyad.toLowerCase().includes(q));
+        const el = document.getElementById('musteriListesi');
+
+        if (filtered.length === 0) {
+            el.innerHTML = '<div class="text-center text-muted py-4">Defterde musteri yok. Sag ustten Ekle butonuna basin.</div>';
+            return;
+        }
+
+        el.innerHTML = filtered.map(m => `
+            <div class="card item-card bg-white p-3" style="cursor:pointer;" onclick="openMusteriDetay(${m.id})">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="fw-bold text-dark fs-6">${m.ad_soyad}</div>
+                        <div class="small text-muted">${m.telefon || 'Telefon yok'}</div>
+                    </div>
+                    <div class="text-end">
+                        <div class="fw-bold ${Number(m.toplam_borc) > 0 ? 'text-danger' : 'text-success'}">
+                            ${Number(m.toplam_borc).toFixed(2)} TL
+                        </div>
+                        <small class="text-muted">${Number(m.toplam_borc) > 0 ? 'Borclu' : 'Temiz'}</small>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function openMusteriModal() {
+        document.getElementById('musteriForm').reset();
+        musteriModal.show();
+    }
+
+    document.getElementById('musteriForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const data = {
+            ad_soyad: document.getElementById('musteriAdSoyad').value.trim(),
+            telefon: document.getElementById('musteriTelefon').value.trim()
+        };
+        await fetch(`${API_URL}/musteriler`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        musteriModal.hide();
+        tumVerileriYukle();
+    });
+
+    function formatWhatsappNumber(tel) {
+        if (!tel) return '';
+        let temiz = tel.replace(/\D/g, '');
+        if (temiz.startsWith('0')) temiz = '9' + temiz;
+        else if (!temiz.startsWith('90') && temiz.length === 10) temiz = '90' + temiz;
+        return temiz;
+    }
+
+    async function openMusteriDetay(id) {
+        const m = musteriler.find(x => x.id === id);
+        document.getElementById('detayAdSoyad').textContent = m.ad_soyad;
+        document.getElementById('detayTelefon').textContent = m.telefon || 'Telefon kayitli degil';
+        document.getElementById('detayBorc').textContent = `${Number(m.toplam_borc).toFixed(2)} TL`;
+        document.getElementById('odemeMusteriId').value = m.id;
+        document.getElementById('odemeTutar').value = '';
+        document.getElementById('odemeAciklama').value = '';
+
+        const res = await fetch(`${API_URL}/musteriler/${id}/islemler`);
+        const gecmis = await res.json();
+        const el = document.getElementById('detayIslemler');
+
+        // Sadece telefon numarasi olanlarda WhatsApp butonu gorunsun
+        const waBtn = document.getElementById('detayWhatsappBtn');
+        const waNo = formatWhatsappNumber(m.telefon);
+        if (waNo.length >= 11) {
+            const borc = Number(m.toplam_borc);
+            let mesaj = `Selamunaleykum ${m.ad_soyad},\nMustafa Sara (Sara Ailesi Satislari) hesap dokumunuz:\n\n`;
+
+            const veresiyeSatislar = gecmis.filter(i => i.islem_tipi === 'SATIS');
+
+            if (veresiyeSatislar.length > 0 && borc > 0) {
+                veresiyeSatislar.forEach(i => {
+                    const t = new Date(i.tarih).toLocaleDateString('tr-TR');
+                    const adet = Number(i.miktar);
+                    const bFiyat = Number(i.birim_fiyat).toFixed(2);
+                    const tutar = Number(i.tutar).toFixed(2);
+                    mesaj += `• ${t} - ${i.urun_adi} (${adet} x ${bFiyat} TL) = ${tutar} TL\n`;
+                });
+                mesaj += `\nGuncel Toplam Borcunuz: ${borc.toFixed(2)} TL\n`;
+                mesaj += `Bir yanlislik veya unutulan odeme varsa haber verirseniz sevinirim. Hayirli gunler dilerim.`;
+            } else if (borc <= 0) {
+                mesaj = `Selamunaleykum ${m.ad_soyad}, Mustafa Sara (Sara Ailesi Satislari) guncel borcunuz bulunmamaktadir. Tesekkur eder, hayirli gunler dilerim.`;
+            } else {
+                mesaj += `Guncel Toplam Borcunuz: ${borc.toFixed(2)} TL\nHayirli gunler dilerim.`;
+            }
+
+            waBtn.href = `https://wa.me/${waNo}?text=${encodeURIComponent(mesaj)}`;
+            waBtn.classList.remove('d-none');
+        } else {
+            waBtn.classList.add('d-none');
+        }
+
+        if (gecmis.length === 0) {
+            el.innerHTML = '<div class="text-center text-muted small py-3">Henuz islem yapilmamis.</div>';
+        } else {
+            el.innerHTML = gecmis.map(i => {
+                const tarih = new Date(i.tarih).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' });
+                const isOdeme = i.islem_tipi === 'ODEME';
+                const isPesin = i.islem_tipi === 'PESIN_SATIS';
+                return `
+                    <div class="border rounded-3 p-2 d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="fw-semibold small">${i.urun_adi || 'Borc Odemesi'}</div>
+                            <div class="text-muted" style="font-size:11px;">
+                                ${tarih} ${i.miktar ? `• ${Number(i.miktar)} x ${Number(i.birim_fiyat).toFixed(2)} TL` : ''}
+                            </div>
+                            ${i.aciklama ? `<div class="text-info small fst-italic" style="font-size:11px;">Not: ${i.aciklama}</div>` : ''}
+                        </div>
+                        <div class="text-end">
+                            <div class="fw-bold small ${isOdeme ? 'text-success' : (isPesin ? 'text-primary' : 'text-danger')}">
+                                ${isOdeme ? '-' : '+'}${Number(i.tutar).toFixed(2)} TL
+                            </div>
+                            <div class="d-flex align-items-center justify-content-end gap-1 mt-1">
+                                <span class="badge ${isOdeme ? 'bg-success' : (isPesin ? 'bg-primary' : 'bg-danger')}" style="font-size:10px;">
+                                    ${isOdeme ? 'ODEME' : (isPesin ? 'PESIN' : 'VERESIYE')}
+                                </span>
+                                <button class="btn btn-sm btn-link text-danger p-0 ms-1" style="font-size:11px;" onclick="islemIptal(${i.id}, ${m.id})">Iptal</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        musteriDetayModal.show();
+    }
+
+    document.getElementById('odemeForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const musteri_id = parseInt(document.getElementById('odemeMusteriId').value);
+        const tutar = parseFloat(document.getElementById('odemeTutar').value);
+        const aciklama = document.getElementById('odemeAciklama').value.trim();
+        await fetch(`${API_URL}/odeme`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ musteri_id, tutar, aciklama })
+        });
+        await tumVerileriYukle();
+        openMusteriDetay(musteri_id);
+    });
+
+    async function musteriSil() {
+        const id = parseInt(document.getElementById('odemeMusteriId').value);
+        if (!confirm('Bu musteriyi ve tum gecmisini silmek istediginize emin misiniz?')) return;
+        await fetch(`${API_URL}/musteriler/${id}`, { method: 'DELETE' });
+        musteriDetayModal.hide();
+        tumVerileriYukle();
+    }
+
+    async function islemIptal(islemId, musteriId = null) {
+        if (!confirm('Bu islemi iptal edip geri almak istediginize emin misiniz? (Stok ve borc otomatik duzeltilir)')) return;
+        await fetch(`${API_URL}/islemler/${islemId}`, { method: 'DELETE' });
+        await tumVerileriYukle();
+        if (musteriId) openMusteriDetay(musteriId);
+    }
+
+    // 4. HAREKETLER & AY SONU RAPORU
+    function renderHareketler() {
+        const seciliAy = document.getElementById('filtreAy').value;
+        const seciliMusteri = document.getElementById('filtreMusteri').value;
+
+        const filtered = islemler.filter(i => {
+            const ayUygun = !seciliAy || i.tarih.slice(0, 7) === seciliAy;
+            const musteriUygun = !seciliMusteri || String(i.musteri_id) === seciliMusteri;
+            return ayUygun && musteriUygun;
+        });
+
+        let pesin = 0, veresiye = 0, tahsilat = 0;
+        filtered.forEach(i => {
+            const t = Number(i.tutar);
+            if (i.islem_tipi === 'PESIN_SATIS') pesin += t;
+            else if (i.islem_tipi === 'SATIS') veresiye += t;
+            else if (i.islem_tipi === 'ODEME') tahsilat += t;
+        });
+
+        document.getElementById('raporToplamSatis').textContent = `${(pesin + veresiye).toFixed(2)} TL`;
+        document.getElementById('raporPesin').textContent = `${pesin.toFixed(2)} TL`;
+        document.getElementById('raporVeresiye').textContent = `${veresiye.toFixed(2)} TL`;
+        document.getElementById('raporTahsilat').textContent = `${tahsilat.toFixed(2)} TL`;
+
+        const el = document.getElementById('hareketListesi');
+        if (filtered.length === 0) {
+            el.innerHTML = '<div class="text-center text-muted py-4">Bu filtreye uygun hareket yok.</div>';
+            return;
+        }
+        el.innerHTML = filtered.map(i => {
+            const tarih = new Date(i.tarih).toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' });
+            const isOdeme = i.islem_tipi === 'ODEME';
+            const isPesin = i.islem_tipi === 'PESIN_SATIS';
+            return `
+                <div class="card item-card bg-white p-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="fw-bold small">${i.ad_soyad}</div>
+                            <div class="small text-muted">${i.urun_adi || 'Borc Odemesi'} ${i.miktar ? `(${Number(i.miktar)})` : ''}</div>
+                            <div class="text-muted" style="font-size:11px;">${tarih}</div>
+                            ${i.aciklama ? `<div class="text-info small fst-italic" style="font-size:11px;">Not: ${i.aciklama}</div>` : ''}
+                        </div>
+                        <div class="text-end">
+                            <div class="fw-bold ${isOdeme ? 'text-success' : (isPesin ? 'text-primary' : 'text-danger')}">
+                                ${isOdeme ? '-' : '+'}${Number(i.tutar).toFixed(2)} TL
+                            </div>
+                            <div class="d-flex align-items-center justify-content-end gap-1 mt-1">
+                                <span class="badge ${isOdeme ? 'bg-success' : (isPesin ? 'bg-primary' : 'bg-danger')}" style="font-size:10px;">
+                                    ${isOdeme ? 'ODEME' : (isPesin ? 'PESIN' : 'VERESIYE')}
+                                </span>
+                                <button class="btn btn-sm btn-link text-danger p-0 ms-1 no-print" style="font-size:11px;" onclick="islemIptal(${i.id})">Iptal</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+</script>
+</body>
+</html>
