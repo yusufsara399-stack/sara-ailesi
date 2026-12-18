@@ -9,7 +9,6 @@ app.use(cors());
 app.use(express.json());
 app.use(express.static(__dirname));
 
-// MySQL Baglanti Ayarlari
 // MySQL Baglanti Ayarlari (Otomatik yeniden baglanan havuz)
 const db = mysql.createPool({
     host: process.env.DB_HOST || 'localhost',
@@ -23,6 +22,60 @@ const db = mysql.createPool({
     queueLimit: 0,
     connectTimeout: 10000
 });
+
+// ========================
+// OTOMATIK TABLO OLUSTURMA
+// ========================
+function tablolariOlustur() {
+    const urunlerSql = `
+        CREATE TABLE IF NOT EXISTS urunler (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            ad VARCHAR(255) NOT NULL,
+            birim VARCHAR(50) DEFAULT 'Adet',
+            fiyat DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+            stok DECIMAL(10, 2) NOT NULL DEFAULT 0.00
+        )
+    `;
+    const musterilerSql = `
+        CREATE TABLE IF NOT EXISTS musteriler (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            ad_soyad VARCHAR(255) NOT NULL,
+            telefon VARCHAR(50) DEFAULT '',
+            toplam_borc DECIMAL(10, 2) NOT NULL DEFAULT 0.00
+        )
+    `;
+    const islemlerSql = `
+        CREATE TABLE IF NOT EXISTS islemler (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            musteri_id INT NOT NULL,
+            islem_tipi VARCHAR(50) NOT NULL,
+            urun_adi VARCHAR(255) DEFAULT '',
+            miktar DECIMAL(10, 2) NULL,
+            birim_fiyat DECIMAL(10, 2) NULL,
+            tutar DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+            aciklama TEXT,
+            tarih TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (musteri_id) REFERENCES musteriler(id) ON DELETE CASCADE
+        )
+    `;
+
+    db.query(urunlerSql, (err) => {
+        if (err) console.error('urunler tablosu hatasi:', err.message);
+        else console.log('urunler tablosu hazir');
+    });
+
+    db.query(musterilerSql, (err) => {
+        if (err) console.error('musteriler tablosu hatasi:', err.message);
+        else {
+            console.log('musteriler tablosu hazir');
+            db.query(islemlerSql, (err2) => {
+                if (err2) console.error('islemler tablosu hatasi:', err2.message);
+                else console.log('islemler tablosu hazir');
+            });
+        }
+    });
+}
+tablolariOlustur();
 
 // ========================
 // 1. URUNLER (DEPO / STOK)
