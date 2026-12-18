@@ -10,20 +10,18 @@ app.use(express.json());
 app.use(express.static(__dirname));
 
 // MySQL Baglanti Ayarlari
-const db = mysql.createConnection({
+// MySQL Baglanti Ayarlari (Otomatik yeniden baglanan havuz)
+const db = mysql.createPool({
     host: process.env.DB_HOST || 'localhost',
     port: process.env.DB_PORT || 3306,
     user: process.env.DB_USER || 'root',
     password: process.env.DB_PASSWORD || '12345',
     database: process.env.DB_NAME || 'webprogramlama',
-    ssl: { rejectUnauthorized: false }
-});
-db.connect((err) => {
-    if (err) {
-        console.error('MySQL baglanti hatasi:', err.message);
-        return;
-    }
-    console.log('MySQL veritabanina basariyla baglandi!');
+    ssl: { rejectUnauthorized: false },
+    waitForConnections: true,
+    connectionLimit: 10,
+    queueLimit: 0,
+    connectTimeout: 10000
 });
 
 // ========================
